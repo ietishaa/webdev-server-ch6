@@ -22,7 +22,7 @@ if (CONNECTION_STRING) {
     .catch((err) => console.error("MongoDB connection error:", err));
 }
 
-// ---------- Lab 6 ----------
+// ---------- Lab 5 ----------
 
 app.get("/lab5/welcome", (req, res) => res.send("Welcome to Lab 5!"));
 app.get("/lab5/add/:a/:b", (req, res) => {
@@ -51,6 +51,32 @@ app.get("/lab5/calculator", (req, res) => {
   else if (operation === "divide") result = numA / numB;
   res.json({ result });
 });
+
+const assignment = { _id: "a1", title: "A1 - HTML user interfaces", points: 125 };
+app.get("/lab5/assignment", (req, res) => res.json(assignment));
+app.get("/lab5/assignment/title", (req, res) => res.send(assignment.title));
+
+const moduleObj = { _id: "m1", name: "Week 1 - Introduction" };
+app.get("/lab5/module", (req, res) => res.json(moduleObj));
+app.get("/lab5/module/name", (req, res) => res.send(moduleObj.name));
+
+const lab5Todos = [
+  { _id: "1", title: "Buy milk", completed: true },
+  { _id: "2", title: "Walk dog", completed: false },
+  { _id: "3", title: "Finish homework", completed: false },
+];
+app.get("/lab5/todos", (req, res) => {
+  if (req.query.completed === "true") {
+    return res.json(lab5Todos.filter((t) => t.completed));
+  }
+  res.json(lab5Todos);
+});
+app.get("/lab5/todos/:id", (req, res) => {
+  const todo = lab5Todos.find((t) => t._id === req.params.id);
+  res.json(todo);
+});
+
+// ---------- Lab 6 ----------
 
 app.get("/lab6/status", (req, res) => {
   const mongoConnected = mongoose.connection.readyState === 1;
@@ -99,6 +125,10 @@ app.get("/api/users", async (req, res) => {
 });
 app.get("/api/users/:id", async (req, res) => {
   const user = await UserModel.findById(req.params.id);
+  res.json(user);
+});
+app.post("/api/users", async (req, res) => {
+  const user = await UserModel.create(req.body);
   res.json(user);
 });
 app.post("/api/users/signup", async (req, res) => {
