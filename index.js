@@ -181,6 +181,15 @@ app.delete("/api/courses/:cid/users/:uid", async (req, res) => {
   res.json(status);
 });
 
+app.post("/api/users/:uid/courses/:cid", async (req, res) => {
+  const enrollment = await EnrollmentModel.create({ user: req.params.uid, course: req.params.cid });
+  res.json(enrollment);
+});
+app.delete("/api/users/:uid/courses/:cid", async (req, res) => {
+  const status = await EnrollmentModel.deleteOne({ course: req.params.cid, user: req.params.uid });
+  res.json(status);
+});
+
 // ---------- Assignments ----------
 
 app.get("/api/courses/:courseId/assignments", async (req, res) => {
