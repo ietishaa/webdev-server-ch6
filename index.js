@@ -181,11 +181,11 @@ app.delete("/api/courses/:cid/users/:uid", async (req, res) => {
   res.json(status);
 });
 
-app.post("/api/users/:uid/courses/:cid", async (req, res) => {
+app.post(["/api/users/:uid/courses/:cid", "/api/users/:uid/courses/:cid/"], async (req, res) => {
   const enrollment = await EnrollmentModel.create({ user: req.params.uid, course: req.params.cid });
   res.json(enrollment);
 });
-app.delete("/api/users/:uid/courses/:cid", async (req, res) => {
+app.delete(["/api/users/:uid/courses/:cid", "/api/users/:uid/courses/:cid/"], async (req, res) => {
   const status = await EnrollmentModel.deleteOne({ course: req.params.cid, user: req.params.uid });
   res.json(status);
 });
@@ -207,6 +207,11 @@ app.put("/api/assignments/:id", async (req, res) => {
 app.delete("/api/assignments/:id", async (req, res) => {
   const status = await AssignmentModel.deleteOne({ _id: req.params.id });
   res.json(status);
+});
+
+app.use((req, res) => {
+  console.log("UNMATCHED REQUEST:", req.method, req.originalUrl);
+  res.status(404).json({ error: "not found", method: req.method, path: req.originalUrl });
 });
 
 const PORT = process.env.PORT || 4000;
